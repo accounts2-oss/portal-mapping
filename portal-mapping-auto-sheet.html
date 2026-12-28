@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Mapping Auto Sheet</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:#2a0a14;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:#fff linear-gradient(#f8ecee 1px,transparent 1px) 0 0/40px 40px;background-image:linear-gradient(#f8ecee 1px,transparent 1px),linear-gradient(90deg,#f8ecee 1px,transparent 1px)}
+header{display:flex;flex-wrap:wrap;gap:16px 60px;align-items:center;background:#fff;border-bottom:3px solid #d0112b;padding:24px 5%}
+header img{width:136px}h1{margin:0;font:700 28px "Chakra Petch",sans-serif}header p{margin:4px 0 0;color:#6e6070}
+main{max-width:1436px;margin:32px auto;padding:0 16px}
+section{background:#fff;border:1px solid #f0d5da;border-top:5px solid #d0112b;border-radius:4px;padding:clamp(16px,4vw,56px);margin-bottom:24px}
+.steps,.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.cards{grid-template-columns:repeat(2,1fr)}
+.steps{border:1px solid #f0d5da;padding:8px;border-radius:4px}
+.steps div{padding:14px;text-align:center;font:600 17px "Chakra Petch",sans-serif;border-radius:4px}.steps div.on{background:#d0112b;color:#fff}
+.cards div{border:1px solid #ddd;border-radius:4px;padding:12px 18px;font-weight:600}.cards span{display:block;font-weight:400;color:#6e6070}
+#drop{border:2px dashed #e58a98;background:#fef7f8;text-align:center;padding:40px 16px;font-weight:600;font-size:18px}#drop.over{background:#fbe3e7}
+button,select,input{font:600 15px "Chakra Petch",sans-serif;color:#2a0a14;background:#fff;border:1px solid #2a0a14;border-radius:4px;padding:11px 24px}
+button{cursor:pointer}button.go{background:#d0112b;border-color:#d0112b;color:#fff}button:disabled{opacity:.5;cursor:default}button.on{background:#fbe3e7}
+:focus-visible{outline:3px solid #2a0a14;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:20px}
+.track{height:20px;background:#e9e9f1;border-radius:6px;margin-top:28px;overflow:hidden}#prog{height:100%;width:0;background:#d0112b}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stats div{border-left:4px solid #d0112b;padding-left:10px;color:#6e6070}.stats b{display:block;font-size:24px;color:#2a0a14}
+.wrap{overflow:auto;max-height:60vh;margin-top:16px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+th,td{border:1px solid #f0d5da;padding:6px 10px;text-align:left}th{position:sticky;top:0;background:#fbe3e7}tr.w td{background:#fdf3d3}td button{padding:2px 8px;font-size:12px}
+@media(max-width:700px){.steps,.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAABJCAIAAABpbPkUAAAffklEQVR4nO19eXRWx5VnVb3923dJn/YNIZAQiMVCGGMbCwiQGPAaE+PtTJx0nPTYzkxPZxJPpzudnj5OJqeTnMRjx+449nEyBmwM2JjN7JtAIIlFQmjft29f31Y1f0gIrd+CAfOHf4cDOk9Vr+6tW3Xrbq+AhBDwNe4+oK+agK8xPeivmoBREIxxOAwAQDwP6a+UKozVaJQoMuJ4xHFfFRV3i2BwNBqorxe7uxmzmTaZEMsihoEUBSgK0jSgKEBRiKYhTSOaRoIAGeamhsFqKIQlmWCVqCpRFKBe/0FRsKJgWcbBgDw8DAWNfmE5l5J6qxlNFHeLYCBCAONgXV20pUUJhymEaJ6HLIs4DvI84VjIchTHI46jBQ1ttwn5eZqiItpoBBAm8n41HI40Nobb2pXeXiUYxLKEJQlHRSKJRJKIKOJIRIlGVYxphuGyssz330/xwu3mOgbg3XL4E6IEAsHaOu+xY0ooCFUViuIobRgTgjEmWMFYjCpen9zfx5pN5gcftD36KJ+TA1Cck1Ls7h7eudOz9/NwR7fgTKXMZkoQIE1DhCBCkKIAhBBRGCHAczTDahcvMldU0CZT3DffPtwtOwZASBsMQmFhqK4ufKVBZSiGoimORRyHOA7SNOQ4zPOQ5zmjASjEe+TQwPvvyUND6S+/zKalxdg3sss18N57/e+8IxQXp3//exTPST4fDoeRKGFZIqJIVEwUWYlEZElEYZHKzDQsKKctljvJ/VTcNYIBAADAWC36JfcE6i969nxOAn5EI0BRkEKQoiBNE5pBLEPr9EJRkbmqirFaPAcOsBmZqS88T+l0M73Te+DA0F/+Yn7oIdOq1d69nwcvnJeDQSJKUFGAohJVISoGqooVRQKK4/4q87pvsHbbneR6Wtw1quw6iKqqwaDY3x+52iQODCihAJZkVRRVMYpFEYXCOBiUenuBSmxPPD688xMhLS333/+dsU0/lbLL1f2rX4evNjp/+MP2n/0vioZ0ejplMhONQBiGZlmK4xHL0oLA2e2aefM4u50yGiFF3WGup+JW7Ji4ok3sfB5tS1G00UgZDFxqavP//Ina00NbrNBmZ01mxmlgjAbGamWdTkgzjNXCOuyu3bujXV20xQKnOw8Cly97Tp9KefRRzuksevstgrHc1yf1D8g+r+TzyV6v1NOnDrug1Zz7k58IeXlJ8X1bcZOCIRgDVSWyLPt8aiCAg0EciWBZBoQQACCEkKIQx0JeoPR6xmhEWi2kqJFjNs5rMR45kym93vnc852vv+47fRp7vUSSCAYEYIwx1OhNixelfucp2mBQAoFwc7OupAQghEVR9fsJIZReT3EcQAh4vLzRzDkzxI72vnf/4jl+HPgDEEKIIIAQ0QwyGLmC/MzNm/nMzBEasCwDANAUc5wQQmQ5/iq8OUA4YoyMPUhSMIRgScLBYLSnJ9LSIrW1h5ubo12dSl+f4vEooRBWFAAARIjiecqgpy12JsOpzc4W8vO5/Hw+L4+x2ZAgTLu6ASFSb2/46lU+L49LT0csaygvn/W73/lOnw6eOBnp7YUMDWkasZxKCAiHfCdPmVZV0VlZottNMFb9Afe+fYHTJwnG+vkLTPc/wGVmEEB0i8ppm8W1exdiaeu3HkYUwqIIFIXICmMy6e+5x7hsKZeeASmKqKrsdgfq6qFGY6lcOok62e327N+Po5Fk5zwBQMpkMixexKdnjD1KWDCEYFGUBgbCly4Hqs8EamsjDQ1SeyeWJQCmWUTq6FMEIfFASJtMXOEs7fwyw9JKw5LFfHY20mimjEAizc3dr/+Kz8+zbdigmz+fsVhYu91aVUUi0WhfP4hEIcMAhCitlrVZ2ZRULi1NW1hIRBEQ4vr8885//pdow2VCAJ+bq4ZCjs1PAYqizGYAgJBXwGj1UiiohIIwGiWSBFmOL5plWnEf53QCQhSvN9zUNPTRR97Tp/RVq6YKRuru7vjnnyvDw4nOWOKAiC2alftP/5S0YAjGisvlP3vWu29/4OTJyLVrit8HMI4zHAAAYEAAIUR2u+Uzp0N1td4vvjBULLVueNiyciVlNE7uoyhia4v/5IlQTY1l7Trz2rXC7CJKo9GVlUmdHcHaOmloUJEkDAHLcpwjhbFYWJ1OjUYBAK6PPopevUowgQBI3T3D+/brli5l7HZAUdLAQOjCBbGzU1IVoCo0zTBGk1CUoysro00mHIlEOtq9e/cN7dgZqjmLWVr/4MppJkFRsMutDt0GwSCkOuxEksc/iy8YoqqRlpbh7dvdO3dHGhtVv59g5eYIINGoeK3Z1dsbvnKZdzr1FRXTNwsEg9Xnou0d/rNnLZs2mB94UCjIT33hBcXrxaJIVJUQQiIRxe2GLIf0OgAhpCiiyAQQAgEEBABCMFajUSE1lcvKinZ3WzduYEwmqNVCBAFEiGVpg4HS62W323fy5ND2bYGTJ6WeHoAxtFhGF1UMRuK2+NKIIxgiy4Ga871//IN37z7F5SKKOq3iSgYEh0KRK1dkt3vGFgAAgqWBQc/+/eErl0Nnztg2PWKoqOBzc8c1IkRRiKoCCLEoEoytDz8crKuPtrZCgpmUFMuK+/jUVKTT0QYDY7UCABBNj/fk1XA4UHPe9ckO99590eZrOBqBhAAAICHwy/J4CxBLMERVfWfOdPz85/6jR8DoRrtFCwXj2OYNAYRAAkRRbGsbfPcv/upq26ZHHE8+yefljRoOEEKGGQtlunbvRiyb+eMfB+vrgCwL+fmMxRI8d85QWYlYduroYk+va9eu4W3bgufPqwE/wBiNGzsubvd2ATEEQzAOnD3X8dprvqNHAVYBHKGGTKAbIcgwlEEvzCriCwvYNCet00GKwpIkBfxyf3+0uSVytYmEQkSRgaqO6xmHNQgAICNKCahiNFhbK3Z0+U+cdDz7jHXtWlqrHb/2EcdpCgr6/vyu2NlJGBoTLFafYR0ptoc30FOOMTUcDpw92//Wm75DR6T+foBHqZoojmR2DEUjlo7P0swgECKOm2SpziAYQiJNTZ2//KX/5AmAVThVp1IUbbFoSkqsa9fqKirYlBRKq0U8j2gaIkQwxoqMI1EcDkuDQ/7Tp3wHDwZraxWXm0giAIAkwDocJQQQCAAAitvtPXAw0tTkPXbU+eL3dHPnjudEU1qa/tJL3sOHI5cvqrIizJplXLZMO3v2JNtP7OsfeOON/r99KHe142iEkMlsEZiUNwwwhIYVKxyPPvJlggUEAMps0hQXj384vWCkgcGe//id79AXQJIAAABOmEjKaNQuWGDf/JSlahVrs8Hp/JIxMoX8fN38Mvsjj/hPnR7eutV/8oQ8PAwATGSFjbSA5Dr9iiS2tbq3buUzszQFBZQgjJ40hCCGEfJyaYvZZbOzAqebN4+x2yFCWJIAhIimAYSAEPfRY31v/FEcGho9Tqabo6QWPoaQKy5O2bz5JvNDY5wiNMmlnUYwWJLcn33m+fwzHAqB61rl+gsgm5Zm3bgx5fnntXPmII6Lv8AQorRaSqPhnE5d+YKhrduGPvgg2tkZe8/M9DvIsvqFi6yrVlM8r3g8wZqacONVgjHrSNGWzSMcV//yy46c7PzXX8fRaKiuTmzvIIDweXmGykrGYrGvqgqsW9f//vtAlqd9P5qyhyZQdd0qGNcGIoalbjpxNzOmCIaQSGOj6+PtUk/31BOFS093bNmS8txzfE5OcpsXQsiymlmznN97kUtx9L/9DorV/frxcmO7AAAApGlt+QLnKy9rS0tCDY2urR8Ob90WaWpCgkAZjIYVK1J/9BIJ+YEoqX6/58D+wXfeETs6iKKwmVnmTRtTn31WW1SU+dprcsDv3vkJkJXp5T/zgiEjui5mm1uFyYJRw2Hv8eOBmhqiqBOGh5C22ayPPZayZUvSUhn3EsZmsz32GDIYuZzcWA1Hh4YAQcQwBGOCMT97dsbLrxiX3es/ebLnP37rP3pEjUQBL0CWUWVRFaMQQs5gRCxDabU4HMaihASBYKwMDw28+adgTW36S9+3b9iQ+eqP1XDEf/AAUTFEiCjKBGd55i0DJy6U24rJghG7uryHj8hu7yRzFvG8oXKZ/fEn+Ly8LxkVp00m6/p1cff+yPxQRqNuaQVUsexypb34omXNGmXYNfDe+949nzFOp+XJJymDEQLCZmSYli2jzCbOZkMsy6anp2zZwhcVhdvbiSSBSMS145PAsaOdXrdl9WptaanzxRchAGo4DCEM1daqHs/IoBjGqhuCMRXdrcUEwRBZjly7FjpfAyRxIkWQy0i3bdqom192S0pYKK02fiMIACBQozGvW29ft05yu/isbEqn89XVDp04Rgg2LF/u/O53+aysEZ+G4jjJ5RLsdkAIpdNyzjQuI2Mk4K36/aHW1mh7m9zVIXV3a2bPNj/wAJ+Xh1jWd+RId3u76h1diHds3uNiwiyroVDo0uUxKseAaFpfsdRw7713tJxnxEKCEAkCl5k5IgAAAGu2aDIy/E3XfEePsxkZxmXLhMJCLj0dIAQRYvR6GBGRRgMghAipXm+4uSVYcy5afwkqCkCItlgAhJRer5s7F0AYqqkZ7xJBcueUVWxMEIzi8Qarq9VgcFIjZDTpKir4nJw7RdWoDzPpkBv5V5Ofn/rkk/K1VrGzs/v114f+9lfN3LlCyTxdSQmfncWZTIANSz09wUuXQ5cuhS7VB+vqpZZWIomUoHE8+yxjt0964d2JcYLBWPG4xc4OIoqTGnG5ubrycnjnOInlTiCet65dBxQ89NH28KVLUl+f2NnlP3EqWFJievAByLDhnuaWv/+vkZaWaFcXjoQgy9A6PZdTYt+0MeX55ye5XJO2R7IO5nTvuDW4IRiCseTxjITQJwAhIS9PO3fu7Rh+Zoxay9POEpuaan/yCd3C8kB1daDmXLStHUFIZGX4/32Io6I8PKSKEmPQ8ykO2m7nCwv1ZfO15Qt08+dPjdBMHTWpaYaEyIODgdraZI9eCCGXkcFYrTMthAmCUb0+LE32vBDDMA47rdcnNfAtwwyGEG0w6Bcs0BQWGpYude3Y4fr442h3NwSQcTiE4tm0w4EUlTIahblzzA89pJk1izIYbkeJBSI4eOhQc3tbsuoEMUz63//Iun49pKe3TieoMtXjAVP0GGRYWm9IkuAvjVE2Y9qnCEGeFzs6PXv2RDs6dUsWGZbdiwMBrCj2Rx9zfbJj+PM9wSuX2bRU7dy5M0nlS2pnCIDS36cMDiTbEXGc1D8A8Iz7c5xgCFGDAaJM3jGEpoh2chr4tuP6KRNbt0Q7O/o//Fuw4UrKU5tTv/tdzukceO+9wIXz+sWLaJMJajSD777rP3TYtPw+IT8/kbLKhEJ4k0klEwPniXVSFEBipYDH0UoIUVU4JU1CACR3ulL0ukziQR4YDF2oZbOzbY88op8/nzIaKZ2OKAriOM2cYnNVFe1IDTQ2RtrbSWJzB5M9ZG4aMM5A43YMhEgQwJQtj1QMo5P1223G2H5JaJIIARghACGEcIz+kXgtgpAgavqinJlwd1jR4yimKNpkAawwiTSiSCQ02bO5/Uho6bIZGfp775U7ukJnzih+Pxnz3gmRPZ5wY6Pq9+nmzRNmzYppNd3g9445lwSO5plmwg1yIUKU2Yg4msBRz27UzZNlxe0mivJVfE8EYyt9Pisr7cmnxMuNPX/4gxqJWNeuRSxLsbyvutqzd+/g1q2IY/WVyxizJUH3JPl0P+QLCrTzSpO1yiDLaPJiHXsTVBltNI5kyAm8EZnAihLt6op0dmnyYsWDbxdizhOE0FBZkfmTfxh45x3Xjk9USWLsdnF4uP1nr4ltrUJ+vmPzZuv69ZQudmjuxhjJqjEVQf2a1QW//OXUys24gCNfZs2ACTuGsVhoux3SNFCUMRIhAJHmluC5s5rcnDsexriRmJkJiOctq1dTGs3ghx9GGhtDNTViXx/SGwxLK6wPbzBXVdGGJGz9ZGNlGEDMMBTP3/JE2bitBCFtsWhKS5GgmUScPDAQOHtOvh4bv0OAIK5URkBUNdrWFrp8WXW5OIdDX15uWfsNHAqJnZ04cjsqWifhtizWiZUZer1u/vypTj6JRgInTwQv1JJ41Ze3Dkko+1BT09D27UBV0/7u7+yPP05RlLWqimDi2bdP7OhIiua4Z/K0nZLtkAgmCAZxnLa4WCgsmLQxCcbhxgb3rl1iV9ftIGI6kLG/4iJw+UqwsdH+xBPWdeuYlBQ1EtbOmWN88EFI09LgEFGSqBtNfo5vlx030SpAiM/P0y9fDnl+/GMIgOr1uT/f49qzR/F6v+yYhATrL0p9fQk0TehMY40GSqMjhECGIRASACBNE6wSQiiNJqkQ2U1opaku+S3BZHONNltMy+8TCgonW3IYiy0tg//5n94vvhj5IP8mQUiwtq779V+FGxoTax9/sszLlulLS3t//zv/kSNAVQEhwZoaz+7dACHaZk1OMHdNomyyYCBChqVLTauqADe5spQoSujcua5f/MK9Z8/NyYYoivfkqbaf/tS1a6d6645lymDI/d//psnLa/vBD6S2NkSz1/7Ld4msZL7yirakJNm3Jb9pbsvhP43PSOl0jqeeCtTV+Q8cABMVNME4cOFC6yuvRJubrRs3cllZkGEgQrFUDiEEYyJJYl+fa+/e/rfejFy8BKl4vur16HKCHh+flVm8ddvwzk8CtRf8Z06ZHqpy/uiHurlJS4VAgJOc59u0waafIG1JScozz8idnZGmq0RRx5MKARA7O9t/9pr74EH7Y49pS0u59AzaZIQjtfSjrjoZCYkCFSs+r9jTE6q/6Nrzme/IYcXjgQTEF0yyJZGEhBsaQjW10mCf9eENwuzZ0bZ2ITsnxtfMt2RYAACRZTUU+rJ+DEKIZcdr3eknCCLkePhhZWCg9/e/F9tagTrZ4iSy5Nu/33fsmG7BAl1ZGZ+XxzocyGSCvAApRBSFRMKq1ycOu+TWltClK6HLF0dKhBKLJl6PYCY8SUogMPjRdl1ZqTnnmx2//a15zRr/6TO8M11XviDRV9wYOAlQBEiXLvX/+c/j5vRmNBuyWEz3LhOys8eezLhykSCkbN4MZLnvrbeiLS3Tpxyi0cDpU8HTp5FWy9hsyGCAPD9SQkeiEdXvl1xuEApBAElyO55M+jcuxN5ebeEs6/r1wfZ2rDcYliyJtrXLyRuQyR7+iODwmdOdF+vHF80mOyhBkC0qYlJTEhIMAICxWh1PP03p9f1vvxO6dJFMd1zDka+MgkFxSm3NjYGTLUUd9/oEuaR4nnOmI5ZFFMVoNZCmkcEIOT5+zy8NHI2CqYUSSQEhxecjE8upY6oWCFmHw/7445k//anlW99iUlJuSayMAEBZLIhPbNYS02ec04klSQmHIU1TGo0SClNGI2uzJk3bzaQwbwviWkeQNpstq6r4nGxPeblr165wbZ0aDAFws7EZjhOKi+2bNmmKimIPPJqSSWyaIMvqlyymdDrk8TAaDWQZ/YIy1pK8YO5gSiY2EkqxIJ7XlpTwWVnGFSu8hw67P/00dOH8yEcaiQMyDFuQb1m71rJ2nb6sjDGbY7QdXbeQJD5TXFoaAABSFKPXsyYTAEmV9MEZfv7KkGjuCyJEm0yGJUs0c+bYNm0MXbzoPXLYd/yk2HyNKCogKlQJIde/rIRwJNFLKERoirJYDYuXmO9fob+nQsjNpU2mGb1xhBDHU8KNLCrFaSBFJZSGghAAgFiWMpmTEAlFQZ4HggAJGCn2g7wAprV9EaJ4Hms0E8pDr/8w7UOQ2G8BhBTPT5qTm7zkB0sSDofVUEgaGgpfbYp0tOOBAdXnG6mfRxyHtDrKZqPSnbq8PD43l9LpaJ0OjVwjMhMIkQYG/OfOqYHA2DOk0ehKSxO/5UUJhcXBQW1uToLtox0dgYsX8bgRAcsKs2cbphQ4ym639/BhLI5+qjiC8bM87cOEfgshMhj0CxbwaWk3nn3J25cIISO3FwJCACGEEAiu6xCEIEJg5Ka2xF83xS4feUkS9ACQRKI38RGna3kLMeminbvuWqyvMYKvr/e9S/G1YO5SfC2YuxRfC+YuxYx+TFfn8MCANyvbYbfrEzRyCAGBQKSlebCzyy1JqtmsmTcvw+FIqHpIkpS2tkFJUvPzHRpNQh8UhsPStWt9weBonEqvF3Jy7Hq9EJdYVcW9Pe6uLteka0oWLy5g2ZnvcCGkvq4tFJJMJl1BYer4ll1dw91dLoahZxWl6fXCTNMVDEZbWwYYls7Oto3xGAhE21r7EYWysmwGw43i/enpCIXEP/3p+KFDl9asKXv1x2s4Ln6yQZbVpqb+j7ZfOHasaXDQq6iqTicUFaa9+94LcfsSQnp6vG+8caS9bej5F+5btaqE4+JdC0VAf7/3//xm77WmfoahAQCChstIt65bN2/t2nmxu0ej8t59l95++xhN09QNU55s3/4Dq3XG/I2i4N/8Zk9Dw3B2jv2llx66775ZI89FUdn6Yc3WrdU2m/4X/7qptDRzppURDkv79185dap1yzOVa9aUsiwtScqRI1ffevPQqlVznvx25fjG0zBACKiv6z5wsLG93bNzZ90TTyzJL0iJwScAAGPS2el6550TR49eW7gw6+mnK/QGvrPDvefTutgdx3g7fqxp7+eXh13BNKflnnvyHY6430mRaFRuaRnmWHbNmnkcT/f0eI4cbj5f0+n1BJ95djlCM24cVSW9vcHunuA3182bPTttNPoDgCBMuadp/HiENDT019YOdfcE5s5tXLQwR6NlAQAXLnTs+Li25nyv02kOBqQY3ofJpCktzdq1q/6tt45kZlpLS9OvNvb//rcHIQXnz881GidcjD6NYMJh8YsvGsLB6DNbKnd+Urtt29n//g/rY+sHUZSrq9vOnWtfvrzghRfuLSxMoWkqFBIfXDk7VrdRhsHwcPDcuXaLRVM8J62lZaiurmvlyuIYM3sdkKaYOXNSNn+nwmjUhMNSVVX3qy9/+PGO2tVr5jmdpth9zSZd1ao5Dz1UPMaaIMRXDI4Uw6JFOdXVbQ2NfeXl2dGoXH2mbXAokJFhouP50SxLVy4r2Lz5nt/9/uD7753a8kzlW//3cF+v/7/9j9XlC7NpekL3aQ7/pqb+k6euVSzNffSxRfkF9r37Lnd1uWIPGYnIDQ19oqisXDmnqCiVZWmEoF7Pz52bHpdVjPHFiz3nz3d981sLnnqqIuCPHj3SFI1Of9fLFBCGRTodp9fzKSmGysq87zxdceVK/6lT1+L29PlDx09c3b797PZtZ7dvOxsOS4kcpSkphqqq4o5217lz7aIotzQPHDrYeM89efPnpyYS39DpuIc3lK9dW7b70/pf/3rfgYNXH3ty8fr186du1smCiUTks2c7envdDzxYVFyctumRRS3Nrl0742gkVSWRiExTyGDgx0s+EVb9/mj1mTZCwJLFuYsX5yxalFN9pqW+rjM+lwBMitMLAjuvLMPni/T1xa/mdbtDe/ZcfPPNIyN/+vp8iYzHMKisLGPOHOexo03NzYOXLvd0dA5WVuamOfUJ5j7tdv1zz91bUOjYs+dSRUXeCy/cazJN8787TFZlnZ2ugwcbAaDbWoZ27jw/OOQNh6JfHGzYsHFBevqMgXqaRoJAy7Ls94cVRR2TDSEktmwIAc3Ng9u31aQ6Ddeu9fb2u2RZrKvtqqnpWLQ4j6aTs+aDwejRI41Wiy47O/4d8GmpxuefW75kSe4IhTk5CV4bD7OzbeXlmR9tqzn0RUP12db8gpQVK4oaria4kgCEcNaslPllziuXejZsKEtNnf5D6gmCEUXlUn13fW2nLxh9/4NqiqZUlUBInz/fefBgw9NPL51pljUCs7A8+8Sxpt276rKzbfn5dopCsqy2tg6WlmbGoDIalU6fam5tHQqGo3984xgBIBwSw1Fl69Zz960oKi3NiNEXAAAAJUs4FJIYhhZF5dixpg/+Wr14Ud7y5XHPNsILTH6+o7w8a4wpQuKnCyAEPM9UVuafONr0wQdnh13Bb397cU5ucv8XAIRQEGiaQWazZqYRJwhmeDhw4OCVzEzzP26pzM21jVDc1jr0r7/49MSJa6tWzZ1JvCxHL1yYs7Sy8OMd57t7vfevmG0xa5qu9u/eXXfx8r/EILG72/PHPxx6YOXsV19dNbLPCCE7Pq75y7snLl/qnj07dcQUngmyLFefbf/Vrz5jaKa9beh8bbfdof/O0/eYTHG/5iVDg/6//fX0mTPXwPWs3D/+5JsGQ/yEN02j4mJnfqHj6J9PzSvL+sY3SlmWAQTAJMvRY7e+wTbGxOMJhaPiylXFGzcu0OtHSSwpcQ4O+c7VtLe0Ds4kGAhheob5e9+/32LVfbq77u0/HVUxETTcgoU5McYmhLhcQafTtGZ1yf3338g0awRmcCBYX99z/wPFM40IAOR5pqDAceVK3/HjbRBCgWdWr5r79JalFRX5MVkGFAXTnIbMLHNLm7u17fppROCrP44V1YcQFhenUZRAUYg3CA+uLO7q8syalVZYmIIQzM60lZREdDouwdo0Z5q5tCRjbJKnGW4s7E8ICYdFlyuk1XJms3bMWsWY+HwRrzdks+ljvGgEkqT29Xo6OoYkWbHZjaUlGRQ14zlBCPB6gj5f1GLVjV+qGOOhoWA4LDmdxhi+rSQpAwP+MfvNaNRYrdoYw417P/F6Qy7X5NR4bq49xqlGCOnqckEI09PNCCFRVFyuIMtSFosWITQ05AuHZEeKkefpREwetzsY8EccKcaZnKev8zF3Kb4OYt6l+P/M4ViA+zo7PQAAAABJRU5ErkJggg==" alt="CME Academy">
+<div><h1>PORTAL MAPPING AUTO SHEET</h1><p>Upload the original mapping sheet and get the portal Excel in one click</p></div></header>
+<main>
+<section>
+  <div class="steps"><div id="s1" class="on">1 &nbsp;Upload sheet</div><div id="s2">2 &nbsp;Process</div><div id="s3">3 &nbsp;Download</div></div>
+  <div class="cards"><div>Original mapping sheet<span id="c1">Not yet</span></div><div>Portal mapping<span id="c2">Not yet</span></div></div>
+  <div id="drop">Drag &amp; drop the Original Mapping Sheet here<br><br>
+    <button class="go" id="browse">Browse Files</button><input id="file" type="file" accept=".xlsx,.xls,.csv" hidden></div>
+  <div class="bar"><span id="info">Excel (.xlsx, .xls) or CSV</span><select id="sheet" aria-label="Worksheet" hidden></select></div>
+  <div class="bar"><button class="go" id="process" disabled>Start Processing</button><button id="reset">Start Over</button></div>
+  <div class="track"><div id="prog"></div></div>
+</section>
+<div id="results" hidden>
+  <section>
+    <div class="bar" style="margin:0 0 24px"><button class="go" id="dlPortal">Download Portal Excel</button><button id="dlReport">Download Match Report</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><input id="search" type="search" placeholder="Search doctor, mobile or PAN" aria-label="Search doctor">
+      <button data-f="all">All records</button><button data-f="unmatched">Unmatched</button><button data-f="review">Needs review</button></div>
+    <div class="wrap"><table id="table"></table></div>
+  </section>
+</div>
+</main>
+<script>
+const COLS=['name','email','mobile','amount','gender','address','mci_no','profession','state','specialty','diploma','pg_degree','degree','pan_no'];
+const MAP={name:['drname','doctorname','nameofdoctor','nameofthedoctor'],mobile:['mobileno','mobile','mobilenumber'],amount:['amount'],address:['hq'],state:['branch'],pan_no:['pancardno','panno','pannumber','pan']};
+const LABEL={name:'Dr. Name',mobile:'MOBILE NO.',amount:'Amount',address:'HQ',state:'Branch',pan_no:'PAN Card No.'};
+const $=id=>document.getElementById(id);
+let wb,fileName,recs=[],pairs=[],filter='all',skipped=0;
+
+const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
+const key=h=>clean(h).toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rowsOf=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:'',blankrows:true});
+
+function findHeader(rows){
+  let best={score:0,row:-1,cols:{}};
+  rows.slice(0,40).forEach((r,i)=>{
+    const h=Array.from(r,key),cols={};
+    for(const f in MAP){const a=MAP[f].find(x=>h.includes(x));if(a)cols[f]=h.indexOf(a)}
+    const score=Object.keys(cols).length;
+    if('name' in cols && score>best.score)best={score,row:i,cols};
+  });
+  return best;
+}
+const dataRows=(rows,h)=>rows.slice(h.row+1).map((r,i)=>({r,line:h.row+i+2+(rows.start||0)}))
+  .filter(x=>x.r.some(v=>clean(v)));
+const isTotal=(r,c)=>!clean(r[c.mobile])&&!clean(r[c.pan_no])&&(/^(grand |sub )?total/i.test(clean(r[c.name]))||(!clean(r[c.name])&&r.some(v=>/^(grand |sub )?total/i.test(clean(v)))));
+
+function clearResults(){recs=[];pairs=[];$('results').hidden=true;ui()}
+function ui(){
+  const done=recs.length>0,ready=!!wb&&!$('process').disabled;
+  [['s1',!ready&&!done],['s2',ready&&!done],['s3',done]].forEach(([i,v])=>$(i).classList.toggle('on',v));
+  $('c1').textContent=wb?fileName:'Not yet';$('c2').textContent=done?recs.length+' records ready':'Not yet';
+  $('prog').style.width=done?'100%':ready?'50%':'0';
+}
+function reset(){wb=null;clearResults();$('file').value='';$('search').value='';$('sheet').hidden=true;$('process').disabled=true;$('info').textContent='Excel (.xlsx, .xls) or CSV';ui()}
+
+async function load(f){
+  if(!f)return;reset();
+  if(!window.XLSX){$('info').textContent='The Excel library did not load. Check the internet connection and reload.';return}
+  if(!/\.(xlsx|xls|csv)$/i.test(f.name)){$('info').textContent='Choose an .xlsx, .xls or .csv file.';return}
+  try{
+    const csv=/\.csv$/i.test(f.name);
+    wb=csv?XLSX.read(await f.text(),{type:'string',raw:true}):XLSX.read(await f.arrayBuffer(),{type:'array'});
+    fileName=f.name;
+    const scores=wb.SheetNames.map(n=>findHeader(rowsOf(n)).score);
+    $('sheet').innerHTML=wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('');
+    $('sheet').selectedIndex=scores.indexOf(Math.max(...scores));
+    $('sheet').hidden=wb.SheetNames.length<2;
+    detect();
+  }catch(e){reset();$('info').textContent='This file could not be read. Re-save it as .xlsx and upload again.'}
+}
+function detect(){
+  clearResults();
+  const rows=rowsOf($('sheet').value),h=findHeader(rows);
+  $('process').disabled=h.row<0;ui();
+  if(h.row<0){$('info').textContent=`${fileName}: no "Dr. Name" header found in this sheet.`;return}
+  const n=dataRows(rows,h).filter(x=>!isTotal(x.r,h.cols)).length;
+  const miss=Object.keys(LABEL).filter(f=>!(f in h.cols)).map(f=>LABEL[f]);
+  $('info').textContent=`${fileName}: ${n} records detected, header on row ${h.row+1}.`+(miss.length?` Columns not found (will stay blank): ${miss.join(', ')}.`:'');
+}
+
+function similarity(a,b){
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}
+  return 1-p[b.length]/Math.max(a.length,b.length,1);
+}
+function build(x,c){
+  const get=f=>f in c?clean(x.r[c[f]]):'';
+  const o=Object.fromEntries(COLS.map(k=>[k,''])),issues=[];
+  o.name=get('name').replace(/^(dr(\.\s*|\s+))+/i,'Dr. ');
+  o.address=get('address');o.state=get('state');
+  let m=get('mobile'),d=m.replace(/[\s\-+()]/g,'');
+  if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d[0]==='0')d=d.slice(1);
+  if(!m)issues.push('Missing mobile');else if(/^[6-9]\d{9}$/.test(d))o.mobile=d;else{o.mobile=m;issues.push('Check mobile')}
+  o.pan_no=get('pan_no').replace(/\s/g,'').toUpperCase();
+  if(!o.pan_no)issues.push('Missing PAN');else if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(o.pan_no))issues.push('Check PAN format');
+  const a=get('amount'),num=a.replace(/₹|rs\.?|inr|,|\/-|\s/gi,'');
+  if(!a)issues.push('Missing amount');else if(/^\d+(\.\d+)?$/.test(num))o.amount=Number(num);else issues.push(`Amount not numeric: ${a}`);
+  return {o,issues,line:x.line,nk:o.name.replace(/^dr\. /i,'').toLowerCase().replace(/[.\s]+/g,' ').trim(),dup:[],excluded:false};
+}
+function process(){
+  const rows=rowsOf($('sheet').value),h=findHeader(rows),all=dataRows(rows,h);
+  const kept=all.filter(x=>!isTotal(x.r,h.cols));skipped=all.length-kept.length;
+  recs=kept.map(x=>build(x,h.cols));pairs=[];
+  for(let i=0;i<recs.length;i++)for(let j=i+1;j<recs.length;j++){
+    const a=recs[i],b=recs[j];if(!a.nk||!b.nk)continue;
+    const why=[];
+    if(a.o.pan_no&&a.o.pan_no===b.o.pan_no)why.push('PAN');
+    if(a.o.mobile&&a.o.mobile===b.o.mobile)why.push('mobile');
+    if(a.nk===b.nk)why.push('name');
+    if(why.length){a.dup.push(`Same ${why.join(', ')} as row ${b.line}`);b.dup.push(`Same ${why.join(', ')} as row ${a.line}`)}
+    else if(Math.abs(a.nk.length-b.nk.length)<4&&similarity(a.nk,b.nk)>=.85)pairs.push({a,b,done:false});
+  }
+  $('results').hidden=false;filter='all';render();ui();$('results').scrollIntoView({behavior:'smooth'});
+}
+const notes=r=>[...(r.nk?[]:['No doctor name, left out of portal file']),...r.issues,...r.dup,
+  ...pairs.filter(p=>!p.done&&(p.a===r||p.b===r)).map(p=>`Similar name to row ${(p.a===r?p.b:p.a).line}`),...(r.excluded?['Excluded by you']:[])];
+const inPortal=r=>r.nk&&!r.excluded;
+const status=r=>!r.nk?'Unmatched':r.excluded?'Excluded':r.dup.length?'Duplicate':notes(r).length?(r.issues.length?'Incomplete / check':'Uncertain'):'Matched';
+function stats(){
+  const n=t=>recs.filter(r=>r.issues.includes(t)).length;
+  return [['Total original records',recs.length],['Successfully processed',recs.filter(inPortal).length],['Unmatched (no name)',recs.filter(r=>!r.nk).length],
+    ['Duplicate records',recs.filter(r=>r.dup.length).length],['Missing mobile',n('Missing mobile')],['Missing PAN',n('Missing PAN')],['Missing amount',n('Missing amount')],
+    ['Requiring review',recs.filter(r=>notes(r).length).length],['Total rows skipped',skipped]];
+}
+function render(){
+  $('stats').innerHTML=stats().map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('');
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
+  const q=$('search').value.toLowerCase().trim();
+  const list=recs.filter(r=>(filter==='all'||(filter==='unmatched'?!r.nk:notes(r).length))&&(!q||[r.o.name,r.o.mobile,r.o.pan_no].join(' ').toLowerCase().includes(q)));
+  $('table').innerHTML='<tr><th>Row</th><th>Status</th><th>Notes and actions</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>'+
+    (list.map(r=>{const i=recs.indexOf(r),n=notes(r);
+      const acts=(r.dup.length||r.excluded?` <button data-x="${i}">${r.excluded?'Restore':'Exclude row'}</button>`:'')+
+        pairs.map((p,k)=>!p.done&&p.b===r?` <button data-x="${i}">${r.excluded?'Restore':'Exclude row'}</button> <button data-p="${k}">Different doctors</button>`:'').join('');
+      return `<tr class="${n.length?'w':''}"><td>${r.line}</td><td>${status(r)}</td><td>${esc(n.join('; '))}${acts}</td>${COLS.map(c=>`<td>${esc(r.o[c])}</td>`).join('')}</tr>`}).join('')
+    ||'<tr><td colspan="17">No records match this view.</td></tr>');
+}
+function addSheet(book,name,head,data){
+  const ws=book.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});
+  ws.columns=head.map(h=>({header:h,width:h==='name'||h==='address'||h==='Notes'?32:18,style:{numFmt:h==='amount'?'#,##0.##':'@'}}));
+  data.forEach(d=>ws.addRow(d.map(v=>v===''?null:v)));
+  ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B6B73'}}});
+}
+async function save(book,label){
+  const url=URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()]));
+  const a=document.createElement('a');a.href=url;a.download=`${label}_${fileName.replace(/\.\w+$/,'')}.xlsx`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const values=r=>COLS.map(c=>r.o[c]);
+function portal(){const b=new ExcelJS.Workbook();addSheet(b,'Sheet1',COLS,recs.filter(inPortal).map(values));save(b,'portal_mapping')}
+function report(){
+  const b=new ExcelJS.Workbook();
+  addSheet(b,'Summary',['Measure','Count'],stats());
+  addSheet(b,'Records',['Source row','Status','Notes',...COLS],recs.map(r=>[r.line,status(r),notes(r).join('; '),...values(r)]));
+  save(b,'match_report');
+}
+$('browse').onclick=()=>$('file').click();
+$('reset').onclick=reset;
+$('file').onchange=e=>load(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0])};
+$('sheet').onchange=detect;
+$('process').onclick=process;
+$('dlPortal').onclick=portal;$('dlReport').onclick=report;
+$('search').oninput=render;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+$('table').onclick=e=>{const {x,p}=e.target.dataset;if(x!==undefined)recs[x].excluded=!recs[x].excluded;else if(p!==undefined)pairs[p].done=true;else return;render()};
+</script>
+</body>
+</html>
